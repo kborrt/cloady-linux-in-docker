@@ -1,0 +1,30 @@
+# Rendered by entrypoint.sh (placeholders: __SSH_PORT__, __PASSWORD_AUTH__,
+# __PERMIT_ROOT__, __ALLOW_USERS__). The container is only reachable through
+# the Cloudflare Tunnel — there is no direct public port mapping — so this
+# config stays simple and strict at the same time.
+Port __SSH_PORT__
+AddressFamily any
+ListenAddress 0.0.0.0
+
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# Root login is only allowed when SSH_USER=root (the default VPS-style setup).
+PermitRootLogin __PERMIT_ROOT__
+PasswordAuthentication __PASSWORD_AUTH__
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+PermitEmptyPasswords no
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers __ALLOW_USERS__
+
+MaxAuthTries 4
+LoginGraceTime 30
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*
+
+Subsystem sftp /usr/lib/ssh/sftp-server

@@ -1,0 +1,27 @@
+services:
+  linux:
+    build: .
+    image: cloady-linux-in-docker:latest
+    container_name: cloady-linux
+    environment:
+      # --- Cloudflare Tunnel (token mode; ingress routes live in the dashboard) ---
+      TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}"
+      # --- SSH ---
+      SSH_PORT: "${SSH_PORT:-22}"
+      SSH_USER: "${SSH_USER:-root}"
+      SSH_PASSWORD: "${SSH_PASSWORD:-}"
+      SSH_PUBKEY: "${SSH_PUBKEY:-}"
+      SSH_SUDO: "${SSH_SUDO:-yes}"
+      # --- sing-box (VLESS+WS on 127.0.0.1:10000) ---
+      SINGBOX_UUID: "${SINGBOX_UUID:-}"
+      WS_PATH: "${WS_PATH:-/ray}"
+      # --- Caddy disguise gateway (disguise site + subscription page + WS routing) ---
+      PORT: "${PORT:-3000}"
+    volumes:
+      # Persist SSH host keys across container recreations so client
+      # known_hosts entries stay valid.
+      - ssh-keys:/etc/ssh
+    restart: unless-stopped
+
+volumes:
+  ssh-keys:
